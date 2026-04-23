@@ -1,0 +1,41 @@
+{% comment %} APP:patriot membership-gate v1 {% endcomment %}
+{%- assign required_plan = '' -%}
+{%- if resource.object_type == 'product' -%}
+  {%- assign required_plan = resource.metafields.membership.plan | default: '' -%}
+  {%- if required_plan == '' and resource.collections and resource.collections.size > 0 -%}
+    {%- for col in resource.collections -%}
+      {%- assign col_plan = col.metafields.membership.plan | default: '' -%}
+      {%- if col_plan != '' -%}
+        {%- assign required_plan = col_plan -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- else -%}
+  {%- assign required_plan = resource.metafields.membership.plan | default: '' -%}
+{%- endif -%}
+
+{%- if required_plan == '' -%}
+  {% assign _allow = true %}
+{%- else -%}
+  {%- if customer and customer.tags contains required_plan -%}
+    {% assign _allow = true %}
+  {%- else -%}
+    {% assign _allow = false %}
+  {%- endif -%}
+{%- endif -%}
+
+{%- unless _allow -%}
+  <div class="membership-gate" style="display:flex;flex-direction:column;align-items:center;">
+    <h2>Members only</h2>
+    <p>This {{ resource.object_type }} is available to members of <strong>{{ required_plan }}</strong>.</p>
+    {%- if customer -%}
+      <p>You’re signed in as {{ customer.email }} but don’t have access.</p>
+      <p><a href="/account">Go to your account</a></p>
+    {%- else -%}
+      <p>Please sign in to continue.</p>
+      <p><a href="/account/login?return_url={{ request.path | url_encode }}">Sign in</a></p>
+    {%- endif -%}
+  </div>
+  {% assign stop_rendering = true %}
+{%- endunless -%}
