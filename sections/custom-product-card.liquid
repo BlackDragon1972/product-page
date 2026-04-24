@@ -1,0 +1,52 @@
+<div class="max-w-md mx-auto p-6">
+
+  {% assign product = all_products['handle-твоего-продукта'] %}
+
+  <div class="border p-4 rounded">
+
+    <img
+      id="mainImage"
+      src="{{ product.featured_image | image_url: width: 600 }}"
+      class="w-full mb-4"
+    >
+
+    <h2 class="text-lg font-semibold">
+      {{ product.title }}
+    </h2>
+
+    <p class="text-sm text-gray-500 mb-2">
+      {{ product.vendor }}
+    </p>
+
+    <!-- Цена -->
+    <div class="mb-3">
+      {% if product.compare_at_price > product.price %}
+        <span class="line-through text-gray-400 mr-2">
+          {{ product.compare_at_price | money }}
+        </span>
+      {% endif %}
+      <span class="font-bold">
+        {{ product.price | money }}
+      </span>
+    </div>
+
+    <!-- Swatches -->
+    <div class="flex gap-2">
+      {% for variant in product.variants %}
+        <button
+          class="border px-2 py-1"
+          onclick="changeImage('{{ variant.featured_image | image_url: width: 600 }}')"
+        >
+          {{ variant.option1 }}
+        </button>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+
+<script>
+function changeImage(src) {
+  document.getElementById('mainImage').src = src;
+}
+</script>
